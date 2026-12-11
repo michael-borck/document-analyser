@@ -99,7 +99,23 @@ async def layout_paragraphs(req: ParagraphRequest) -> ParagraphResponse:
     extracted = await DocumentProcessor().extract_text_with_pages(
         content, "application/pdf", path.name
     )
-    result = run_paragraph_pass(content, extracted["pages"], extracted["full_text"])
+    if extracted.get("spans") is not None:
+        # Docling units are already anchored in the text: nothing to align or drop.
+        paragraphs = [
+            {
+                "page_number": u["page_number"],
+                "start_offset": u["start_offset"],
+                "text": u["text"],
+            }
+            for u in extracted["spans"]
+        ]
+        result: dict[str, Any] = {
+            "paragraphs": paragraphs,
+            "aligned": len(paragraphs),
+            "dropped": 0,
+        }
+    else:
+        result = run_paragraph_pass(content, extracted["pages"], extracted["full_text"])
     if result.get("paragraph_error"):
         raise HTTPException(status_code=422, detail=str(result["paragraph_error"]))
 

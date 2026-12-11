@@ -284,6 +284,10 @@ async def analyse_uploaded_files(
                     # candidates aligned to full-text offsets. Absent for
                     # non-PDF formats; empty on layout failure.
                     "layout": extracted_text_data.get("layout"),
+                    # Unit table and extraction record. `spans` is present
+                    # only with EXTRACTOR=docling (lens-family ADR-0002).
+                    "spans": extracted_text_data.get("spans"),
+                    "extraction": extracted_text_data.get("extraction"),
                 }
 
             file_results.append(file_result)
@@ -666,6 +670,10 @@ async def upload_files_base64(
                     # candidates aligned to full-text offsets. Absent for
                     # non-PDF formats; empty on layout failure.
                     "layout": extracted_text_data.get("layout"),
+                    # Unit table and extraction record. `spans` is present
+                    # only with EXTRACTOR=docling (lens-family ADR-0002).
+                    "spans": extracted_text_data.get("spans"),
+                    "extraction": extracted_text_data.get("extraction"),
                 }
 
             file_results.append(file_result)
@@ -909,6 +917,10 @@ async def upload_files_by_path(
                     # candidates aligned to full-text offsets. Absent for
                     # non-PDF formats; empty on layout failure.
                     "layout": extracted_text_data.get("layout"),
+                    # Unit table and extraction record. `spans` is present
+                    # only with EXTRACTOR=docling (lens-family ADR-0002).
+                    "spans": extracted_text_data.get("spans"),
+                    "extraction": extracted_text_data.get("extraction"),
                 }
 
             file_results.append(file_result)

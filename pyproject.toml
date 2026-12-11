@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "document-analyser"
-version = "0.11.0"
+version = "0.12.0"
 description = "Multi-modal document analysis microservice — extracts text, readability, and structure from PDFs, DOCX, and more"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -63,6 +63,15 @@ nlp = [
 embeddings = [
     "lens-embed[text]>=0.1.1",
 ]
+# Docling extraction through the family's shared layer (lens-family ADR-0002),
+# selected with EXTRACTOR=docling. `docling` is enough for a docling-serve
+# instance; `docling-local` adds Docling itself to run on this machine.
+docling = [
+    "lens-extract>=0.1.0",
+]
+docling-local = [
+    "lens-extract[local]>=0.1.0",
+]
 dev = [
     "ruff>=0.14.4,<0.15",  # the 0.14 rules; 0.17 flags 100+ pre-existing issues (separate cleanup)
     "pytest>=8.3.0",
@@ -80,6 +89,7 @@ full = [
 [tool.uv.sources]
 lens-contract = { path = "../lens-contract", editable = true }
 lens-embed = { path = "../lens-embed", editable = true }
+lens-extract = { path = "../lens-extract", editable = true }
 
 [project.scripts]
 document-analyser = "document_analyser.cli:main"

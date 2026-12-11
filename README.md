@@ -56,6 +56,41 @@ curl -X POST http://localhost:8000/analyse \
 | PowerPoint | `.pptx` |
 | Plain text | `.txt` `.md` |
 
+## Extraction with Docling (optional)
+
+By default PDFs are read with pypdf and pdfplumber and Office files with
+markitdown. Set `EXTRACTOR=docling` to read PDF, DOCX, PPTX and XLSX through
+[lens-extract](https://github.com/michael-borck/lens-extract) instead, which
+runs [Docling](https://github.com/docling-project/docling) on this machine or
+on a docling-serve instance you name
+([ADR-0002](https://github.com/michael-borck/lens-analysers/blob/main/docs/adr/0002-docling-as-family-extraction-layer.md)).
+
+```bash
+pip install "document-analyser[docling]"         # use a docling-serve instance
+pip install "document-analyser[docling-local]"   # run Docling on this machine
+
+export EXTRACTOR=docling
+export LENS_EXTRACT_MODE=remote                  # default is local; a file is uploaded only in remote mode
+export LENS_EXTRACT_SERVER=https://docling.example.org
+export LENS_EXTRACT_TOKEN=...
+```
+
+What changes with `EXTRACTOR=docling`:
+
+- Page headers and footers are left out of the text (`EXTRACT_INCLUDE_FURNITURE=true` keeps them).
+- A table row is one line, with cells joined by ` | `.
+- Text read by OCR is included and marked (`EXTRACT_INCLUDE_OCR=false` leaves it out).
+- The extracted text gains `spans` (one entry per paragraph, heading, list
+  item or table row, with offsets, page and origin) and `extraction` (the
+  Docling version, mode and server that did the work).
+- Headings and the coding-sheet paragraphs come from Docling's units instead
+  of the font-size and block heuristics.
+- Each file is extracted once and stored (`EXTRACT_CACHE_DIR`); later calls
+  read the stored result.
+
+Word and keyword counts differ between the two extractors. Do not change the
+setting part-way through a set of documents you intend to compare.
+
 ## Output
 
 ```json

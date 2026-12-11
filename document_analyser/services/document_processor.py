@@ -2,6 +2,7 @@
 Document processing service for text extraction from various file formats
 """
 
+import asyncio
 import io
 import re
 import tempfile
@@ -14,6 +15,8 @@ from markitdown import MarkItDown
 import pypdf
 from pypdf import PdfReader
 from pdfplumber.pdf import PDF as PDFPlumberPDF  # noqa: N811
+
+from document_analyser.services import docling_extractor
 
 # MIME types handled by markitdown (all non-PDF formats)
 _MARKITDOWN_MIME_TYPES = {
@@ -50,6 +53,11 @@ class DocumentProcessor:
             Extracted text as string
         """
         try:
+            if docling_extractor.enabled() and content_type in docling_extractor.DOCLING_MIME_TYPES:
+                result = await asyncio.to_thread(
+                    docling_extractor.extract_with_pages, content, filename
+                )
+                return str(result["full_text"])
             if content_type == "application/pdf":
                 return await self._extract_from_pdf(content, filename)
             elif content_type in _MARKITDOWN_MIME_TYPES:
@@ -78,6 +86,10 @@ class DocumentProcessor:
             Dictionary with full_text, pages list, and total_pages
         """
         try:
+            if docling_extractor.enabled() and content_type in docling_extractor.DOCLING_MIME_TYPES:
+                return await asyncio.to_thread(
+                    docling_extractor.extract_with_pages, content, filename
+                )
             if content_type == "application/pdf":
                 return await self._extract_from_pdf_with_pages(content, filename)
             elif content_type in _MARKITDOWN_MIME_TYPES:
@@ -86,6 +98,7 @@ class DocumentProcessor:
                     "full_text": text,
                     "pages": [{"page_number": 1, "text": text}],
                     "total_pages": 1,
+                    "extraction": {"extractor": "legacy"},
                 }
             else:
                 raise ValueError(f"Unsupported content type: {content_type}")
@@ -166,6 +179,7 @@ class DocumentProcessor:
             "pages": pages,
             "total_pages": len(pages),
             "layout": layout,
+            "extraction": {"extractor": "legacy"},
         }
 
     def validate_file_size(self, content: bytes, max_size: int) -> bool:

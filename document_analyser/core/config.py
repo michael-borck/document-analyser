@@ -2,7 +2,7 @@
 Configuration settings for DocumentAnalyser API
 """
 
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import ConfigDict, Field, field_validator, model_validator
 from pydantic_settings import BaseSettings
@@ -41,6 +41,15 @@ class Settings(BaseSettings):
         "text/markdown",
         "application/json",
     ]
+
+    # Extraction (lens-family ADR-0002). "legacy" is the pypdf / pdfplumber /
+    # markitdown path. "docling" goes through lens-extract, which reads its own
+    # mode, server and token from LENS_EXTRACT_* and never uploads unless its
+    # mode is "remote".
+    EXTRACTOR: Literal["legacy", "docling"] = "legacy"
+    EXTRACT_INCLUDE_OCR: bool = True
+    EXTRACT_INCLUDE_FURNITURE: bool = False
+    EXTRACT_CACHE_DIR: str | None = None
 
     # External services
     CROSSREF_API_BASE: str = "https://api.crossref.org"
